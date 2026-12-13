@@ -12,10 +12,24 @@ variables:
 steps:
   - checkout: self
 
-  - task: TerraformInstaller@1
+  - task: Bash@3
     displayName: Install Terraform
     inputs:
-      terraformVersion: $(terraformVersion)
+      targetType: inline
+      script: |
+        set -euo pipefail
+
+        mkdir -p "$(Agent.TempDirectory)/terraform"
+
+        curl -fsSLo "$(Agent.TempDirectory)/terraform.zip" \
+          "https://releases.hashicorp.com/terraform/$(terraformVersion)/terraform_$(terraformVersion)_linux_amd64.zip"
+
+        unzip -o "$(Agent.TempDirectory)/terraform.zip" \
+          -d "$(Agent.TempDirectory)/terraform"
+
+        echo "##vso[task.prependpath]$(Agent.TempDirectory)/terraform"
+
+        "$(Agent.TempDirectory)/terraform/terraform" version
 
   - task: AzureCLI@2
     displayName: Terraform Init, Validate and Plan
@@ -41,6 +55,7 @@ steps:
         terraform plan -input=false -out=tfplan
 
         terraform show -no-color tfplan > terraform-plan.txt
+    workingDirectory: '$(Build.SourcesDirectory)'
 
   - task: PublishPipelineArtifact@1
     displayName: Publish Terraform Plan
