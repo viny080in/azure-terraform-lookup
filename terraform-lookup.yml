@@ -20,11 +20,19 @@ steps:
   - task: AzureCLI@2
     displayName: Terraform Init, Validate and Plan
     inputs:
-      azureSubscription: 'REPLACE_WITH_AZURE_SERVICE_CONNECTION'
+      azureSubscription: 'azure-temp2-terraform'
       scriptType: bash
       scriptLocation: inlineScript
+      addSpnToEnvironment: true
       inlineScript: |
         set -euo pipefail
+
+        export ARM_USE_OIDC=true
+        export ARM_USE_CLI=false
+        export ARM_CLIENT_ID="$servicePrincipalId"
+        export ARM_TENANT_ID="$tenantId"
+        export ARM_SUBSCRIPTION_ID="3fd26759-fac7-4540-9f05-4d4e96006389"
+        export ARM_OIDC_TOKEN="$idToken"
 
         terraform version
         terraform init -input=false
@@ -33,7 +41,6 @@ steps:
         terraform plan -input=false -out=tfplan
 
         terraform show -no-color tfplan > terraform-plan.txt
-    workingDirectory: '$(Build.SourcesDirectory)'
 
   - task: PublishPipelineArtifact@1
     displayName: Publish Terraform Plan
