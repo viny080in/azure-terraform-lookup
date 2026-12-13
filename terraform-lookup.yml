@@ -1,0 +1,43 @@
+trigger:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  terraformVersion: '1.17.2'
+
+steps:
+  - checkout: self
+
+  - task: TerraformInstaller@1
+    displayName: Install Terraform
+    inputs:
+      terraformVersion: $(terraformVersion)
+
+  - task: AzureCLI@2
+    displayName: Terraform Init, Validate and Plan
+    inputs:
+      azureSubscription: 'REPLACE_WITH_AZURE_SERVICE_CONNECTION'
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: |
+        set -euo pipefail
+
+        terraform version
+        terraform init -input=false
+        terraform fmt -check -recursive
+        terraform validate
+        terraform plan -input=false -out=tfplan
+
+        terraform show -no-color tfplan > terraform-plan.txt
+    workingDirectory: '$(Build.SourcesDirectory)'
+
+  - task: PublishPipelineArtifact@1
+    displayName: Publish Terraform Plan
+    inputs:
+      targetPath: '$(Build.SourcesDirectory)/terraform-plan.txt'
+      artifact: 'terraform-plan'
+      publishLocation: pipeline
