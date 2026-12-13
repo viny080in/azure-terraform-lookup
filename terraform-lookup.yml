@@ -41,6 +41,8 @@ steps:
       inlineScript: |
         set -euo pipefail
 
+        cd "$(Build.SourcesDirectory)"
+
         export ARM_USE_OIDC=true
         export ARM_USE_CLI=false
         export ARM_CLIENT_ID="$servicePrincipalId"
@@ -55,7 +57,6 @@ steps:
         terraform plan -input=false -out=tfplan
 
         terraform show -no-color tfplan > terraform-plan.txt
-    workingDirectory: '$(Build.SourcesDirectory)'
 
   - task: PublishPipelineArtifact@1
     displayName: Publish Terraform Plan
