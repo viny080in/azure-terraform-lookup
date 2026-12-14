@@ -3,8 +3,11 @@ trigger:
     include:
       - main
 
+# pool:
+#   vmImage: ubuntu-latest
+
 pool:
-  vmImage: ubuntu-latest
+  name: 'LOCAL-LINUX-POOL'
 
 variables:
   terraformVersion: '1.17.2'
