@@ -67,3 +67,9 @@ steps:
       targetPath: '$(Build.SourcesDirectory)/terraform-plan.txt'
       artifact: 'terraform-plan'
       publishLocation: pipeline
+
+  - script: |
+      echo "Checking Docker from Azure DevOps Agent"
+      docker version
+      docker ps
+    displayName: 'Verify Docker on Local Agent'
