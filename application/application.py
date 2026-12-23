@@ -63,7 +63,7 @@ def terraform_inventory():
             f"https://management.azure.com/subscriptions/"
             f"{subscription_id}/resourceGroups/{resource_group}/"
             f"providers/Microsoft.Automation/automationAccounts/"
-            f"{account}/jobs"
+            f"{account}/jobs/{job_id}"
             f"?api-version=2023-11-01"
         )
 
@@ -78,7 +78,7 @@ def terraform_inventory():
         }
 
         response = requests.put(
-            f"{url}/{job_id}",
+            url,
             headers={
                 "Authorization": f"Bearer {token}",
                 "Content-Type": "application/json"
