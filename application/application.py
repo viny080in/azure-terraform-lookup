@@ -1,10 +1,41 @@
+import os
+import logging
+import uuid
+import hmac
+
+import requests
+from flask import Flask, request, jsonify
+from azure.identity import ManagedIdentityCredential
+
+app = Flask(__name__)
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+
+def get_azure_token():
+    credential = ManagedIdentityCredential()
+    token = credential.get_token(
+        "https://management.azure.com/.default"
+    )
+    return token.token
+
+
+@app.route("/")
+def home():
+    return jsonify({
+        "status": "running",
+        "service": "Terraform Inventory API"
+    }), 200
+
 
 @app.route("/api/terraform/inventory", methods=["POST"])
 def terraform_inventory():
+
     api_key = request.headers.get("X-API-Key", "")
     expected_key = os.getenv("INVENTORY_API_KEY", "")
 
-    if not expected_key or not __import__("hmac").compare_digest(
+    if not expected_key or not hmac.compare_digest(
         api_key, expected_key
     ):
         return jsonify({"status": "unauthorized"}), 401
@@ -16,8 +47,7 @@ def terraform_inventory():
         runbook = os.environ["AZURE_AUTOMATION_RUNBOOK"]
 
         token = get_azure_token()
-
-        job_id = __import__("uuid").uuid4()
+        job_id = uuid.uuid4()
 
         url = (
             f"https://management.azure.com/subscriptions/"
@@ -57,3 +87,7 @@ def terraform_inventory():
             "status": "error",
             "message": "Automation job submission failed"
         }), 500
+
+
+if __name__ == "__main__":
+    app.run()
