@@ -76,9 +76,13 @@ def terraform_inventory():
 
         response.raise_for_status()
 
+        azure_job = response.json()
+
         return jsonify({
             "status": "submitted",
-            "job_id": str(job_id)
+            "job_resource_id": str(job_id),
+            "job_execution_id": azure_job.get("properties", {}).get("jobId"),
+            "runbook": runbook
         }), 202
 
     except Exception:
